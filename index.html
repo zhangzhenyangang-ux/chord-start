@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#fff5dc">
+<title>Chord Start - ギター初心者アプリ</title>
+<style>
+:root {
+  --bg:#fff8e9; --card:#ffffff; --yellow:#ffbf45;
+  --dark:#593817; --muted:#907b5e; --line:#f0dfc1;
+  --green:#47a66a; --shadow:0 3px 12px #69430e12;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--dark);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+button { font:inherit; cursor:pointer; border:0; }
+header {
+  padding:20px 18px 12px; display:flex; align-items:center;
+  justify-content:space-between; max-width:760px; margin:auto;
+}
+.logo { font-size:25px; font-weight:900; }
+.logo span { color:#e9a623; }
+header small { color:var(--muted); display:block; }
+main { max-width:760px; margin:auto; padding:0 14px 100px; }
+.page { display:none; }
+.page.active { display:block; }
+.card {
+  background:var(--card); border:1px solid var(--line); border-radius:23px;
+  padding:18px; margin:12px 0; box-shadow:var(--shadow);
+}
+.hero {
+  background:linear-gradient(135deg,#ffedbf,#ffd15c);
+  border:1px solid #ffd875; padding:20px; border-radius:25px;
+}
+.hero h2 { margin:4px 0; font-size:24px; }
+.hero p { color:#765521; margin:6px 0 15px; }
+.btn {
+  background:var(--yellow); color:#593b13; padding:13px 18px;
+  border-radius:15px; font-weight:800; width:100%;
+}
+.btn.secondary { background:#fff3d4; }
+.btn.ghost { background:#f6f0e6; }
+.btn.green { background:#e3f5e4; color:#27733b; }
+.btn.small { width:auto; padding:9px 14px; }
+h2,h3 { margin:5px 0 12px; }
+h2 { font-size:22px; } h3 { font-size:17px; }
+.muted { color:var(--muted); font-size:13px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.shortcut {
+  text-align:left; min-height:100px; background:white;
+  border:1px solid var(--line); border-radius:19px;
+  padding:16px; box-shadow:var(--shadow); color:var(--dark);
+}
+.shortcut .emoji { font-size:28px; display:block; margin-bottom:7px; }
+.bigtime { font-size:38px; font-weight:900; margin:10px 0; }
+.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.space { justify-content:space-between; }
+select,input {
+  border:1px solid var(--line); background:white; border-radius:12px;
+  padding:11px; color:var(--dark); font:inherit; max-width:100%;
+}
+input[type="number"] { width:85px; }
+.chordgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.chordcard {
+  background:white; border:1px solid var(--line); border-radius:17px;
+  padding:12px; text-align:center;
+}
+.chordcard svg { width:100%; max-width:150px; }
+.chordname { font-size:25px; font-weight:900; }
+.chordcard button { margin-top:6px; }
+.progressbar { height:10px; background:#f1e6d2; border-radius:99px; overflow:hidden; }
+.progressbar div { height:100%; background:#f6bd42; width:0; transition:width .2s; }
+.bottomnav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:#fff; border-top:1px solid var(--line);
+  display:flex; justify-content:space-around; padding:8px 2px;
+  padding-bottom:max(8px,env(safe-area-inset-bottom));
+  z-index:10;
+}
+.bottomnav button {
+  background:none; color:#887962; font-size:11px;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  min-width:54px; padding:5px;
+}
+.bottomnav button b { font-size:21px; }
+.bottomnav button.active { color:#d99a13; font-weight:900; }
+.tuner-meter { display:flex; justify-content:center; gap:4px; align-items:center; height:55px; }
+.tuner-meter i { display:block; width:8px; height:23px; border-radius:8px; background:#e6e1d9; }
+.tuner-meter i:nth-child(-n+4) { height:13px; }
+.tuner-meter i:nth-child(5),.tuner-meter i:nth-child(6),
+.tuner-meter i:nth-child(7) { height:32px; }
+.tuner-meter i:nth-child(8) { height:43px; }
+.tuner-meter i:nth-child(9) { height:32px; }
+.tuner-meter i:nth-child(10) { height:23px; }
+.tuner-meter i:nth-child(11) { height:13px; }
+.tuner-meter i.on { background:#ef9e27; }
+.tuner-meter i.center { background:#46a66a; }
+#noteDisplay { font-size:60px; font-weight:900; text-align:center; margin:0; }
+#tunerStatus { text-align:center; padding:10px; border-radius:14px; background:#f4eddf; }
+.song { border:1px solid var(--line); border-radius:17px; padding:14px; margin:10px 0; }
+.song h3 { margin-bottom:4px; }
+.song .chords { font-weight:900; color:#b67d12; font-size:18px; margin:8px 0; }
+.quizbox { background:#fff6df; border-radius:18px; padding:18px; text-align:center; }
+.quizanswer { background:white; border:1px solid var(--line); border-radius:12px; padding:12px; margin:6px; }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+@media(min-width:600px) {
+  .chordgrid { grid-template-columns:repeat(3,1fr); }
+  .hero { padding:25px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">🎸 Chord <span>Start</span></div>
+    <small>ギターを少しずつ弾けるようになろう</small>
+  </div>
+  <div>🎵</div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="page active" id="home">
+  <div class="hero">
+    <h2>今日の練習</h2>
+    <p>毎日少しずつ、楽しみながら上達しよう。</p>
+    <div class="bigtime">20:00</div>
+    <p>おすすめ練習時間</p>
+    <button class="btn" onclick="go('practice')">▶ 練習スタート</button>
+    <div style="margin-top:14px;background:#fff8e8;padding:10px;border-radius:14px;text-align:center">
+      今日覚えるコード：<b>C・G・Am・Em</b>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <button class="shortcut" onclick="go('chords')"><span class="emoji">📖</span><b>コード図鑑</b><br><small>押さえ方を覚える</small></button>
+    <button class="shortcut" onclick="startQuiz()"><span class="emoji">📝</span><b>暗記テスト</b><br><small>覚えたかチェック</small></button>
+    <button class="shortcut" onclick="go('practice')"><span class="emoji">🔁</span><b>チェンジ練習</b><br><small>コードを切り替える</small></button>
+    <button class="shortcut" onclick="go('records')"><span class="emoji">📊</span><b>習得記録</b><br><small>進み具合を確認</small></button>
+  </div>
+
+  <div class="card">
+    <h3>🌱 コード習得状況</h3>
+    <div class="row space"><span id="masterCount">0 / 10 コード</span><b id="masterPercent">0%</b></div>
+    <div class="progressbar" style="margin-top:10px"><div id="masterBar"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 今日のおすすめ</h3>
+    <p>まずはC・G・Am・Emの4つのコードを練習しよう。</p>
+    <button class="btn secondary" onclick="go('chords')">コードを見てみる</button>
+  </div>
+</section>
+
+<!-- CHORDS -->
+<section class="page" id="chords">
+  <div class="card">
+    <h2>📖 コード図鑑</h2>
+    <p class="muted">指の位置を確認して、音を鳴らしてみよう。</p>
+    <div class="row">
+      <select id="chordFilter" onchange="renderChords()">
+        <option value="all">すべてのコード</option>
+        <option value="basic">基本コード</option>
+      </select>
+    </div>
+  </div>
+  <div class="chordgrid" id="chordList"></div>
+</section>
+
+<!-- PRACTICE -->
+<section class="page" id="practice">
+  <div class="card">
+    <h2>⏱ 練習タイマー</h2>
+    <p class="muted">練習を始めると時間を計測するよ。</p>
+    <div class="bigtime" id="timerDisplay">00:00</div>
+    <div class="row">
+      <button class="btn" style="flex:1" id="timerStart" onclick="toggleTimer()">▶ スタート</button>
+      <button class="btn ghost" style="flex:1" onclick="resetTimer()">↺ リセット</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎵 メトロノーム</h2>
+    <div class="row space">
+      <button class="btn ghost small" onclick="changeBpm(-5)">−5</button>
+      <div style="text-align:center">
+        <div class="bigtime" style="margin:0"><span id="bpmDisplay">70</span></div>
+        <small>BPM</small>
+      </div>
+      <button class="btn ghost small" onclick="changeBpm(5)">＋5</button>
+    </div>
+    <input type="range" min="40" max="180" value="70" id="bpmRange" style="width:100%;margin:15px 0" oninput="setBpm(this.value)">
+    <div class="row space">
+      <span class="muted">ゆっくり 40</span><span class="muted">180 はやく</span>
+    </div>
+    <button class="btn" id="metroButton" onclick="toggleMetro()">▶ メトロノーム開始</button>
+  </div>
+
+  <div class="card">
+    <h2>🎙 チューナー</h2>
+    <p class="muted">マイクに向けて1本ずつ弦を鳴らしてね。</p>
+    <div class="tuner-meter" id="meter"></div>
+    <div id="noteDisplay">—</div>
+    <div style="text-align:center;font-weight:800" id="hzDisplay">-- Hz</div>
+    <div id="tunerStatus">チューナー待機中</div>
+    <button class="btn" style="margin-top:12px" id="tunerButton" onclick="toggleTuner()">🎙 チューナー開始</button>
+    <p class="muted" style="text-align:center">標準チューニング：6弦 E / 5弦 A / 4弦 D / 3弦 G / 2弦 B / 1弦 E</p>
+  </div>
+
+  <div class="card">
+    <h2>🔁 コードチェンジ</h2>
+    <p>2つのコードを交互に押さえる練習をしよう。</p>
+    <div class="row space">
+      <div style="font-size:34px;font-weight:900" id="changeA">C</div>
+      <span>→</span>
+      <div style="font-size:34px;font-weight:900" id="changeB">G</div>
+    </div>
+    <button class="btn secondary" onclick="newChange()">別の組み合わせ</button>
+  </div>
+</section>
+
+<!-- SONGS -->
+<section class="page" id="songs">
+  <div class="card">
+    <h2>🎶 曲ライブラリ</h2>
+    <p class="muted">必要なコードを確認して、知っているコードから挑戦しよう。</p>
+  </div>
+  <div id="songList"></div>
+</section>
+
+<!-- RECORDS -->
+<section class="page" id="records">
+  <div class="card">
+    <h2>📊 練習記録</h2>
+    <div class="bigtime"><span id="totalMinutes">0</span> 分</div>
+    <p class="muted">これまでの練習時間合計</p>
+  </div>
+  <div class="card">
+    <h3>覚えたコード</h3>
+    <div id="recordChords"></div>
+  </div>
+  <div class="card">
+    <h3>最近の練習</h3>
+    <div id="practiceHistory"></div>
+  </div>
+  <button class="btn ghost" onclick="clearRecords()">記録をリセット</button>
+</section>
+</main>
+
+<nav class="bottomnav">
+  <button class="active" data-page="home" onclick="go('home')"><b>⌂</b>ホーム</button>
+  <button data-page="chords" onclick="go('chords')"><b>📖</b>コード</button>
+  <button data-page="practice" onclick="go('practice')"><b>🎵</b>練習</button>
+  <button data-page="songs" onclick="go('songs')"><b>♫</b>曲</button>
+  <button data-page="records" onclick="go('records')"><b>▥</b>記録</button>
+</nav>
+
+<script>
+/* ===== データ ===== */
+const chordData = {
+ C:  {f:[-1,3,2,0,1,0], fingers:[0,3,2,0,1,0], tip:"5弦から弾く。"},
+ G:  {f:[3,2,0,0,0,3], fingers:[3,2,0,0,0,4], tip:"6弦と1弦を押さえる。"},
+ D:  {f:[-1,-1,0,2,3,2], fingers:[0,0,0,1,3,2], tip:"4弦から弾く。"},
+ A:  {f:[-1,0,2,2,2,0], fingers:[0,0,1,2,3,0], tip:"5弦から弾く。"},
+ E:  {f:[0,2,2,1,0,0], fingers:[0,2,3,1,0,0], tip:"6弦から弾く。"},
+ Am: {f:[-1,0,2,2,1,0], fingers:[0,0,2,3,1,0], tip:"5弦から弾く。"},
+ Em: {f:[0,2,2,0,0,0], fingers:[0,2,3,0,0,0], tip:"6弦から弾く。"},
+ Dm: {f:[-1,-1,0,2,3,1], fingers:[0,0,0,2,3,1], tip:"4弦から弾く。"},
+ F:  {f:[-1,0,3,2,1,1], fingers:[0,0,3,2,1,1], tip:"初心者向け簡易F。1・2弦を押さえる。"},
+ Bm: {f:[-1,2,4,4,3,2], fingers:[0,1,3,4,2,1], tip:"少し難しいコード。ゆっくり練習しよう。"}
+};
+const songs = [
+ {title:"Stand By Me",artist:"Ben E. King",level:"初級",chords:["G","Em","C","D"],desc:"繰り返しのコード進行を練習"},
+ {title:"Knockin' on Heaven's Door",artist:"Bob Dylan",level:"初級",chords:["G","D","Am","C"],desc:"ゆっくりコードを切り替えよう"},
+ {title:"Let It Be",artist:"The Beatles",level:"初級",chords:["C","G","Am","F"],desc:"基本コードを使って練習"},
+ {title:"チェリー",artist:"スピッツ",level:"初級",chords:["G","C","D","Em"],desc:"コードチェンジに慣れたら挑戦"},
+ {title:"小さな恋のうた",artist:"MONGOL800",level:"初級〜中級",chords:["C","G","Am","F"],desc:"リズムに合わせてコードを弾こう"}
+];
+const defaultState = { mastered:[], totalSeconds:0, history:[] };
+let state = loadState();
+function loadState(){
+ try { return {...defaultState,...JSON.parse(localStorage.getItem("chordStartData"))}; }
+ catch(e){ return {...defaultState}; }
+}
+function saveState(){
+ localStorage.setItem("chordStartData",JSON.stringify(state));
+ updateStats(); renderRecords();
+}
+function updateStats(){
+ const count=state.mastered.length;
+ document.getElementById("masterCount").textContent=count+" / "+Object.keys(chordData).length+" コード";
+ document.getElementById("masterPercent").textContent=Math.round(count/Object.keys(chordData).length*100)+"%";
+ document.getElementById("masterBar").style.width=(count/Object.keys(chordData).length*100)+"%";
+}
+
+/* ===== ページ切替 ===== */
+function go(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll(".bottomnav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="chords") renderChords();
+ if(page==="songs") renderSongs();
+ if(page==="records") renderRecords();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ===== コード図 ===== */
+function chordSvg(name){
+ const d=chordData[name], f=d.f;
+ let svg=`<svg viewBox="0 0 150 190" aria-label="${name}コード図">`;
+ const left=35,top=35,w=80,h=105;
+ // ナット
+ svg+=`<line x1="${left}" y1="${top}" x2="${left+w}" y2="${top}" stroke="#593817" stroke-width="4"/>`;
+ for(let s=0;s<6;s++){
+   let x=left+s*w/5;
+   svg+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${top+h}" stroke="#b9a88e" stroke-width="1.5"/>`;
+ }
+ for(let r=1;r<=5;r++){
+   let y=top+r*h/5;
+   svg+=`<line x1="${left}" y1="${y}" x2="${left+w}" y2="${y}" stroke="#b9a88e" stroke-width="1.5"/>`;
+ }
+ for(let s=0;s<6;s++){
+   let x=left+s*w/5, v=f[s];
+   if(v===-1) svg+=`<text x="${x}" y="22" text-anchor="middle" font-size="13" fill="#a44">×</text>`;
+   else if(v===0) svg+=`<text x="${x}" y="22" text-anchor="middle" font-size="13" fill="#28764a">○</text>`;
+   else {
+     let y=top+(v-.5)*h/5;
+     svg+=`<circle cx="${x}" cy="${y}" r="8" fill="#e6a72b"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="#593817">${d.fingers[s]||""}</text>`;
+   }
+ }
+ svg+="</svg>"; return svg;
+}
+function renderChords(){
+ const filter=document.getElementById("chordFilter").value;
+ document.getElementById("chordList").innerHTML=Object.keys(chordData).map(name=>{
+   let mastered=state.mastered.includes(name);
+   return `<div class="chordcard">
+     <div class="chordname">${name}</div>${chordSvg(name)}
+     <div class="muted">${chordData[name].tip}</div>
+     <button class="btn ${mastered?"green":"secondary"} small" onclick="toggleMaster('${name}')">${mastered?"✓ 覚えた":"覚えた！"}</button>
+   </div>`;
+ }).join("");
+}
+function toggleMaster(name){
+ if(state.mastered.includes(name)) state.mastered=state.mastered.filter(x=>x!==name);
+ else state.mastered.push(name);
+ saveState(); renderChords();
+}
+
+/* ===== 曲ライブラリ ===== */
+function renderSongs(){
+ document.getElementById("songList").innerHTML=songs.map(s=>{
+   const missing=s.chords.filter(c=>!state.mastered.includes(c));
+   return `<div class="song">
+     <h3>${s.title}</h3><div class="muted">${s.artist} ・ ${s.level}</div>
+     <div class="chords">${s.chords.join("　")}</div>
+     <p>${s.desc}</p>
+     ${missing.length?`<p class="muted">未習得コード：${missing.join("、")}</p>`:"<p style='color:#31924c'>✨ 必要なコードを習得済み！</p>"}
+     <button class="btn secondary" onclick="go('chords')">コードを練習</button>
+   </div>`;
+ }).join("");
+}
+
+/* ===== 練習タイマー ===== */
+let timerSeconds=0, timerRunning=false, timerInterval=null;
+function fmt(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+function toggleTimer(){
+ if(timerRunning){
+   clearInterval(timerInterval); timerRunning=false;
+   document.getElementById("timerStart").textContent="▶ 再開";
+ }else{
+   timerRunning=true; document.getElementById("timerStart").textContent="Ⅱ 一時停止";
+   timerInterval=setInterval(()=>{
+     timerSeconds++; document.getElementById("timerDisplay").textContent=fmt(timerSeconds);
+   },1000);
+ }
+}
+function resetTimer(){
+ if(timerSeconds>0){
+   state.totalSeconds+=timerSeconds;
+   state.history.unshift({date:new Date().toLocaleDateString("ja-JP"),seconds:timerSeconds});
+   state.history=state.history.slice(0,10); saveState();
+ }
+ clearInterval(timerInterval); timerRunning=false; timerSeconds=0;
+ document.getElementById("timerDisplay").textContent="00:00";
+ document.getElementById("timerStart").textContent="▶ スタート";
+}
+
+/* ===== メトロノーム ===== */
+let bpm=70,metroOn=false,metroTimer=null,beat=0,audioCtx=null;
+function audio(){
+ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended") audioCtx.resume();
+}
+function clickSound(accent=false){
+ audio(); const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+ osc.frequency.value=accent?1000:750;
+ gain.gain.setValueAtTime(.25,audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.07);
+ osc.connect(gain);gain.connect(audioCtx.destination);
+ osc.start();osc.stop(audioCtx.currentTime+.08);
+}
+function setBpm(v){
+ bpm=Math.max(40,Math.min(180,Number(v)));
+ document.getElementById("bpmDisplay").textContent=bpm;
+ document.getElementById("bpmRange").value=bpm;
+ if(metroOn) restartMetro();
+}
+function changeBpm(v){setBpm(bpm+v);}
+function toggleMetro(){
+ if(metroOn){stopMetro();return;}
+ audio();metroOn=true;beat=0;
+ document.getElementById("metroButton").textContent="Ⅱ 停止";
+ tick();
+}
+function tick(){
+ if(!metroOn)return;
+ clickSound(beat===0);beat=(beat+1)%4;
+ metroTimer=setTimeout(tick,60000/bpm);
+}
+function stopMetro(){
+ metroOn=false;clearTimeout(metroTimer);
+ document.getElementById("metroButton").textContent="▶ メトロノーム開始";
+}
+function restartMetro(){if(metroOn){stopMetro();toggleMetro();}}
+
+/* ===== チューナー ===== */
+const strings=[{n:"E",hz:82.41},{n:"A",hz:110},{n:"D",hz:146.83},{n:"G",hz:196},{n:"B",hz:246.94},{n:"E",hz:329.63}];
+let tunerOn=false,stream=null,raf=null;
+function makeMeter(){
+ document.getElementById("meter").innerHTML=Array.from({length:11},()=>"<i></i>").join("");
+}
+makeMeter();
+async function toggleTuner(){
+ if(tunerOn){stopTuner();return;}
+ try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   audio();
+   const source=audioCtx.createMediaStreamSource(stream);
+   const analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
+   source.connect(analyser);
+   const data=new Float32Array(analyser.fftSize);
+   tunerOn=true;
+   document.getElementById("tunerButton").textContent="■ チューナー停止";
+   document.getElementById("tunerStatus").textContent="音を聞いています…";
+   function listen(){
+     if(!tunerOn)return;
+     analyser.getFloatTimeDomainData(data);
+     let hz=autoCorrelate(data,audioCtx.sampleRate);
+     if(hz>0)showPitch(hz);else showNoPitch();
+     raf=requestAnimationFrame(listen);
+   }
+   listen();
+ }catch(e){
+   document.getElementById("tunerStatus").textContent="マイクを許可してね。HTTPSのページで使えます。";
+ }
+}
+function stopTuner(){
+ tunerOn=false;cancelAnimationFrame(raf);
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=null;
+ document.getElementById("tunerButton").textContent="🎙 チューナー開始";
+ document.getElementById("tunerStatus").textContent="チューナー待機中";
+}
+function autoCorrelate(buf,sampleRate){
+ let SIZE=buf.length,rms=0;
+ for(let i=0;i<SIZE;i++)rms+=buf[i]*buf[i];
+ rms=Math.sqrt(rms/SIZE);if(rms<0.01)return -1;
+ let r1=0,r2=SIZE-1,threshold=.2;
+ for(let i=0;i<SIZE/2;i++){if(Math.abs(buf[i])<threshold){r1=i;break;}}
+ for(let i=1;i<SIZE/2;i++){if(Math.abs(buf[SIZE-i])<threshold){r2=SIZE-i;break;}}
+ buf=buf.slice(r1,r2);SIZE=buf.length;
+ let c=new Array(SIZE).fill(0);
+ for(let i=0;i<SIZE;i++)for(let j=0;j<SIZE-i;j++)c[i]+=buf[j]*buf[j+i];
+ let d=0;while(c[d]>c[d+1])d++;
+ let maxval=-1,maxpos=-1;
+ for(let i=d;i<SIZE;i++){if(c[i]>maxval){maxval=c[i];maxpos=i;}}
+ let T0=maxpos;
+ let x1=c[T0-1]||0,x2=c[T0],x3=c[T0+1]||0;
+ let a=(x1+x3-2*x2)/2,b=(x3-x1)/2;
+ if(a)T0=T0-b/(2*a);
+ return sampleRate/T0;
+}
+function showNoPitch(){
+ document.getElementById("noteDisplay").textContent="—";
+ document.getElementById("hzDisplay").textContent="-- Hz";
+ document.getElementById("tunerStatus").textContent="弦を1本鳴らしてね";
+ document.querySelectorAll("#meter i").forEach(x=>x.className="");
+}
+function showPitch(hz){
+ const midi=Math.round(69+12*Math.log2(hz/440));
+ const noteNames=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+ const note=noteNames[(midi%12+12)%12],oct=Math.floor(midi/12)-1;
+ const target=440*Math.pow(2,(midi-69)/12);
+ const cents=Math.round(1200*Math.log2(hz/target));
+ document.getElementById("noteDisplay").textContent=note+oct;
+ document.getElementById("hzDisplay").textContent=hz.toFixed(1)+" Hz";
+ let status=cents<-5?"低い（少し上げて）":cents>5?"高い（少し下げて）":"音程ぴったり！";
+ document.getElementById("tunerStatus").textContent=status+"  "+(cents>0?"+":"")+cents+" cents";
+ const bars=document.querySelectorAll("#meter i");bars.forEach(x=>x.className="");
+ let pos=Math.max(0,Math.min(10,Math.round(5+cents/5)));
+ bars[pos].classList.add(Math.abs(cents)<=5?"center":"on");
+}
+
+/* ===== コードチェンジ ===== */
+function newChange(){
+ const names=Object.keys(chordData);
+ let a=names[Math.floor(Math.random()*names.length)],b;
+ do{b=names[Math.floor(Math.random()*names.length)];}while(b===a);
+ document.getElementById("changeA").textContent=a;
+ document.getElementById("changeB").textContent=b;
+}
+
+/* ===== クイズ ===== */
+let quizName="";
+function startQuiz(){go("chords");setTimeout(showQuiz,150);}
+function showQuiz(){
+ const names=Object.keys(chordData);
+ quizName=names[Math.floor(Math.random()*names.length)];
+ const options=[quizName];
+ while(options.length<4){
+   const v=names[Math.floor(Math.random()*names.length)];
+   if(!options.includes(v))options.push(v);
+ }
+ options.sort(()=>Math.random()-.5);
+ const overlay=document.createElement("div");
+ overlay.id="quizOverlay";
+ overlay.style.cssText="position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:20px;z-index:20";
+ overlay.innerHTML=`<div style="background:white;border-radius:22px;padding:22px;max-width:400px;width:100%;text-align:center">
+   <h2>コード暗記テスト</h2><p>このコードの名前は？</p>
+   ${chordSvg(quizName)}
+   ${options.map(x=>`<button class="quizanswer" style="display:block;width:100%" onclick="answerQuiz('${x}')">${x}</button>`).join("")}
+   <button class="btn ghost" style="margin-top:10px" onclick="closeQuiz()">閉じる</button>
+ </div>`;
+ document.body.appendChild(overlay);
+}
+function answerQuiz(v){
+ const ok=v===quizName;
+ alert(ok?"正解！🎉":"もう一度図鑑で確認してみよう！");
+ if(ok&&!state.mastered.includes(quizName)){state.mastered.push(quizName);saveState();}
+ closeQuiz();
+}
+function closeQuiz(){document.getElementById("quizOverlay")?.remove();}
+
+/* ===== 記録 ===== */
+function renderRecords(){
+ updateStats();
+ document.getElementById("totalMinutes").textContent=Math.floor(state.totalSeconds/60);
+ document.getElementById("recordChords").innerHTML=state.mastered.length
+ ?state.mastered.map(c=>`<span style="display:inline-block;background:#fff2d2;border-radius:9px;padding:8px;margin:3px"><b>${c}</b> ✓</span>`).join("")
+ :"まだコードを覚えていないよ。図鑑からチェックしよう。";
+ document.getElementById("practiceHistory").innerHTML=state.history.length
+ ?state.history.map(h=>`<p>📅 ${h.date}　⏱ ${Math.floor(h.seconds/60)}分 ${h.seconds%60}秒</p>`).join("")
+ :"練習記録はまだありません。";
+}
+function clearRecords(){
+ if(confirm("練習記録と習得コードを消してもいい？")){
+ state={...defaultState,mastered:[],history:[]};saveState();renderRecords();
+ }
+}
+
+/* ===== 起動 ===== */
+renderChords();renderSongs();renderRecords();updateStats();
+</script>
+</body>
+</html>
