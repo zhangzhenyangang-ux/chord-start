@@ -956,6 +956,58 @@ function toggleChromMetro(){
   if(chromMetroOn) stopChromMetro();
   else startChromMetro();
 }
+let metroAudioCtx = null;
+function getMetroCtx(){
+  if(!metroAudioCtx || metroAudioCtx.state === "closed"){
+    metroAudioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  }
+  if(metroAudioCtx.state === "suspended"){
+    metroAudioCtx.resume().catch(()=>{});
+  }
+  return metroAudioCtx;
+}
+function playMetroClick(accent){
+  try{
+    const ctx = getMetroCtx();
+    const now = ctx.currentTime;
+    // ノイズ＋高音の2層クリック：ギターの音に埋もれにくい
+    const dur = 0.09;
+    // 1) 短いノイズ（アタック）
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<bufSize;i++){
+      const env = 1 - i/bufSize;
+      data[i] = (Math.random()*2-1) * env * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const nf = ctx.createBiquadFilter();
+    nf.type = "highpass";
+    nf.frequency.value = accent ? 1500 : 1000;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(accent ? 0.7 : 0.5, now);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    noise.connect(nf); nf.connect(ng); ng.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + dur);
+    // 2) 高い矩形（ピッチ感）
+    const o = ctx.createOscillator();
+    const of = ctx.createBiquadFilter();
+    const og = ctx.createGain();
+    o.type = "square";
+    o.frequency.value = accent ? 2000 : 1400;
+    of.type = "bandpass";
+    of.frequency.value = accent ? 2200 : 1500;
+    of.Q.value = 0.9;
+    og.gain.setValueAtTime(0.0001, now);
+    og.gain.exponentialRampToValueAtTime(accent ? 0.45 : 0.32, now + 0.001);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+    o.connect(of); of.connect(og); og.connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.07);
+  }catch(e){}
+}
 function startChromMetro(){
   chromMetroOn = true;
   const btn = document.getElementById("chromMetroBtn");
@@ -966,18 +1018,7 @@ function startChromMetro(){
   const interval = 60000 / state.chromBpm;
   // 最初のビートをすぐ鳴らす
   if(dots) dots.querySelectorAll(".metro-dot").forEach((d,i)=>d.classList.toggle("on", i===0));
-  try{
-    const ctx = new (window.AudioContext||window.webkitAudioContext)();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = 1200;
-    g.gain.value = 0.4;
-    o.connect(g); g.connect(ctx.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-    o.stop(ctx.currentTime + 0.08);
-    setTimeout(()=>ctx.close(), 150);
-  }catch(e){}
+  playMetroClick(true);
   chromMetro = setInterval(()=>{
     beat = (beat + 1) % 4;
     if(dots){
@@ -985,18 +1026,7 @@ function startChromMetro(){
     }
     // 1拍ごとに次の音へ進む
     chromNext();
-    try{
-      const ctx = new (window.AudioContext||window.webkitAudioContext)();
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = beat===0 ? 1200 : 800;
-      g.gain.value = 0.4;
-      o.connect(g); g.connect(ctx.destination);
-      o.start();
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-      o.stop(ctx.currentTime + 0.08);
-      setTimeout(()=>ctx.close(), 150);
-    }catch(e){}
+    playMetroClick(beat === 0);
   }, interval);
 }
 function stopChromMetro(){
@@ -1252,21 +1282,53 @@ function playSelectedChord(){
     const ctx = new (window.AudioContext||window.webkitAudioContext)();
     const open = [82.41,110.00,146.83,196.00,246.94,329.63];
     const now = ctx.currentTime;
+    // エレキ風：歪み + ローパス（アンプっぽい）
+    const master = ctx.createGain();
+    master.gain.value = 0.7;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 3200;
+    filter.Q.value = 0.8;
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(256);
+    for(let i=0;i<256;i++){
+      const x = (i/128) - 1;
+      curve[i] = Math.tanh(x * 2.4); // 軽いオーバードライブ
+    }
+    shaper.curve = curve;
+    shaper.oversample = "2x";
+    filter.connect(shaper);
+    shaper.connect(master);
+    master.connect(ctx.destination);
+
+    const active = c.frets.filter(f => f >= 0).length || 1;
+    const peak = Math.min(0.28, 0.22 * (4 / Math.max(3, active)));
     c.frets.forEach((f,i)=>{
       if(f < 0) return;
       const freq = open[i] * Math.pow(2, f/12);
-      const o = ctx.createOscillator();
+      // 弦ごとにわずかにディレイ（ストローク感）
+      const t0 = now + i * 0.012;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
       const g = ctx.createGain();
-      o.type = "triangle";
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.35, now+0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now+1.2);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(now);
-      o.stop(now+1.3);
+      o1.type = "sawtooth";
+      o2.type = "square";
+      o1.frequency.value = freq;
+      o2.frequency.value = freq * 2.002; // わずかにずらした倍音
+      o2.detune.value = 6;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(peak * 0.45, t0 + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6);
+      o1.connect(g);
+      o2.connect(g);
+      g.connect(filter);
+      o1.start(t0);
+      o2.start(t0);
+      o1.stop(t0 + 1.7);
+      o2.stop(t0 + 1.7);
     });
-    setTimeout(()=>ctx.close(), 1500);
+    setTimeout(()=>ctx.close(), 2200);
   }catch(e){}
 }
 
