@@ -1589,14 +1589,15 @@ function loadVideo(id){
   if(ytPlayer && ytPlayer.destroy){ try{ ytPlayer.destroy(); }catch(e){} }
   ytPlayer = null;
   stopSongSync();
-  window._pendingYtId = id;
 
-  // 初回はAPIを使わず、privacy-enhanced iframeを表示する。
-  // APIを後から同じiframeに二重接続するとiOS WebViewで失敗することがあるため、
-  // iframeを一度作り、HTTP(S)環境でのみAPIを接続する。
-  embedIframe(id, false);
+  // iOSのローカルファイル(file://)では YT API がエラー153になりやすいため
+  // まずシンプルな iframe 埋め込みを使う（画面を離れずに再生）
   const isHttp = location.protocol === "http:" || location.protocol === "https:";
+  embedIframe(id);
+
+  // http(s) で開いている場合のみ API で同期を試す
   if(isHttp){
+    window._pendingYtId = id;
     if(typeof YT !== "undefined" && YT.Player){
       tryAttachApiToIframe(id);
     } else {
@@ -1604,68 +1605,62 @@ function loadVideo(id){
         if(window._pendingYtId) tryAttachApiToIframe(window._pendingYtId);
       };
       if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){
-        const script = document.createElement("script");
-        script.src = "https://www.youtube.com/iframe_api";
-        script.async = true;
-        document.head.appendChild(script);
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(s);
       }
     }
   } else {
+    // ローカルファイル用：手動でコード位置を進める簡易タイマーは使わず、0秒表示
     updateSongSync(0);
-    document.getElementById("videoStatus").textContent = "埋め込み再生を準備しました。再生ボタンをタップしてください。";
+    document.getElementById("videoStatus").textContent = "この画面内で再生できます（タップして再生）";
   }
 }
 
-
-function embedIframe(id, apiEnabled=false, loopEnabled=songLoop){
-  const params = new URLSearchParams({
-    playsinline: "1", rel: "0", modestbranding: "1", fs: "1", iv_load_policy: "3",
-    ...(loopEnabled ? {loop:"1", playlist:id} : {}),
-    ...(apiEnabled ? {enablejsapi:"1", origin:location.origin} : {})
-  });
-  const src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + params.toString();
+function embedIframe(id){
+  // enablejsapi を付けない・nocookie を使わないことで エラー153 を回避
+  const src = "https://www.youtube.com/embed/" + id +
+    "?playsinline=1&rel=0&modestbranding=1&fs=1&iv_load_policy=3";
   document.getElementById("ytbox").innerHTML =
-    '<iframe id="ytFrame" src="' + src + '" title="YouTube player" ' +
-    'allow="autoplay; encrypted-media; picture-in-picture; web-share" ' +
-    'allowfullscreen loading="lazy" referrerpolicy="origin" ' +
+    '<iframe id="ytFrame" src="' + src + '" title="YouTube" ' +
+    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+    'allowfullscreen referrerpolicy="strict-origin-when-cross-origin" ' +
     'style="width:100%;height:100%;border:0;display:block"></iframe>';
-  document.getElementById("videoStatus").textContent = "この画面内で再生できます（動画内の再生ボタンをタップ）";
+  document.getElementById("videoStatus").textContent = "この画面内で再生できます（タップして再生）";
   updateSongSync(0);
 }
-
 
 function tryAttachApiToIframe(id){
   const iframe = document.getElementById("ytFrame");
   if(!iframe || typeof YT === "undefined" || !YT.Player) return;
   try{
-    // API付きのprivacy-enhanced埋め込みに切り替え、コード表示同期を試す
-    const params = new URLSearchParams({
-      playsinline:"1", rel:"0", modestbranding:"1", enablejsapi:"1", origin:location.origin
-    });
-    iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + params.toString();
-    ytPlayer = new YT.Player("ytFrame", {
-      events: {
-        onReady: function(){
-          document.getElementById("videoStatus").textContent = "画面内再生・コード同期に対応しています";
-          try{ ytPlayer.setPlaybackRate(state.speed || 1); }catch(e){}
-          startSongSync();
-        },
-        onError: function(){
-          // API接続が失敗しても埋め込み動画を残し、コード表示は手動確認できるようにする
-          ytPlayer = null;
-          stopSongSync();
-          embedIframe(id, false);
-          document.getElementById("videoStatus").textContent = "埋め込み動画を表示中。再生できない場合はブラウザ側の制限の可能性があります。";
-        },
-        onStateChange: function(ev){ lastPlayerState = ev.data; }
+    // enablejsapi 付きに差し替えてから API 接続
+    const src = "https://www.youtube.com/embed/" + id +
+      "?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+    iframe.src = src;
+    setTimeout(function(){
+      try{
+        ytPlayer = new YT.Player("ytFrame", {
+          events: {
+            onReady: function(){
+              document.getElementById("videoStatus").textContent = "この画面内で再生できます（コード同期ON）";
+              try{ ytPlayer.setPlaybackRate(state.speed || 1); }catch(e){}
+              startSongSync();
+            },
+            onError: function(){
+              // API失敗時は通常iframeのまま（再生自体は可能）
+              document.getElementById("videoStatus").textContent = "この画面内で再生できます";
+              embedIframe(id);
+            },
+            onStateChange: function(ev){ lastPlayerState = ev.data; }
+          }
+        });
+      }catch(e){
+        document.getElementById("videoStatus").textContent = "この画面内で再生できます";
       }
-    });
-  }catch(e){
-    ytPlayer = null;
-    document.getElementById("videoStatus").textContent = "埋め込み動画を表示中（コード同期は利用できません）";
-  }
+    }, 500);
+  }catch(e){}
 }
-
 
 function startSongSync(){
   stopSongSync();
@@ -1763,18 +1758,11 @@ function renderSongProgression(){
 }
 
 function changeSpeed(){
-  const select = document.getElementById("speedSelect");
-  const v = parseFloat(select.value) || 1;
+  const v = parseFloat(document.getElementById("speedSelect").value) || 1;
   state.speed = v;
   save();
   if(ytPlayer && ytPlayer.setPlaybackRate){
-    try{ ytPlayer.setPlaybackRate(v); document.getElementById("videoStatus").textContent = `再生速度 ${v}x`; }catch(e){
-      document.getElementById("videoStatus").textContent = "速度変更はYouTubeプレーヤー側で利用できません。";
-    }
-  } else {
-    select.value = "1";
-    state.speed = 1; save();
-    document.getElementById("videoStatus").textContent = "速度変更はプレーヤーAPIが利用できる場合のみ動作します。現在は通常速度です。";
+    try{ ytPlayer.setPlaybackRate(v); }catch(e){}
   }
 }
 
@@ -1782,19 +1770,7 @@ function toggleLoop(){
   songLoop = !songLoop;
   state.loop = songLoop;
   save();
-  const btn = document.getElementById("loopBtn");
-  btn.textContent = songLoop ? "リピート ON" : "リピート OFF";
-  if(ytPlayer && ytPlayer.getPlayerState){
-    document.getElementById("videoStatus").textContent = songLoop ? "リピートを有効にしました" : "リピートを解除しました";
-  } else {
-    const vid = state.customVideoIds[songIndex] || songs[songIndex].videoId;
-    if(vid){
-      embedIframe(vid, false, songLoop);
-      document.getElementById("videoStatus").textContent = songLoop ? "リピート設定を反映しました（動画が最初から読み込まれます）" : "リピートを解除しました（動画が最初から読み込まれます）";
-    } else {
-      document.getElementById("videoStatus").textContent = songLoop ? "リピート ON（動画未設定）" : "リピート OFF（動画未設定）";
-    }
-  }
+  document.getElementById("loopBtn").textContent = songLoop ? "リピート ON" : "リピート OFF";
 }
 
 /* YouTube API（http/https で開いたときのみ同期に使用） */
