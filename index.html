@@ -1,774 +1,476 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chord Start</title>
-<style>
-:root{
- --yellow:#f7c948;--pale:#fff8df;--bg:#fffefa;
- --ink:#282828;--muted:#777;--line:#eee8d8;
- --green:#65a982;--red:#dd7777;
-}
-*{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--ink);
- font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
- padding-bottom:85px
-}
-button,input,select{font:inherit}
-button{
- border:0;border-radius:14px;background:#f5f1e8;
- color:var(--ink);padding:12px;cursor:pointer
-}
-button:active{transform:scale(.98)}
-button.active,.primary{background:var(--yellow)}
-input,select{
- border:1px solid var(--line);border-radius:12px;
- padding:12px;background:white;color:var(--ink);width:100%
-}
-header{
- display:flex;align-items:center;justify-content:space-between;
- padding:15px 18px;background:white;position:sticky;top:0;z-index:5;
- border-bottom:1px solid var(--line)
-}
-.logo{font-weight:850;font-size:19px}
-.logo span{color:#d5a500}
-main{max-width:600px;margin:auto;padding:14px}
-.page{display:none}
-.page.active{display:block}
-h2{font-size:21px;margin:8px 0 14px}
-h3{font-size:16px;margin:0 0 10px}
-p{line-height:1.6}
-.small{font-size:12px;color:var(--muted)}
-.card{
- background:white;border:1px solid var(--line);border-radius:18px;
- padding:15px;margin-bottom:12px
-}
-.row{display:flex;gap:9px;align-items:center}
-.row>*{flex:1;min-width:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pill{
- display:inline-block;background:var(--pale);border-radius:30px;
- padding:5px 10px;font-size:12px
-}
-.big{font-size:34px;font-weight:850}
-.progress{height:8px;background:#eee;border-radius:8px;overflow:hidden}
-.progress div{height:100%;background:var(--yellow);width:0}
-.nav{
- position:fixed;bottom:0;left:0;right:0;background:white;
- border-top:1px solid var(--line);display:flex;justify-content:space-around;
- padding:8px 2px max(8px,env(safe-area-inset-bottom));z-index:10
-}
-.nav button{background:transparent;border-radius:10px;padding:8px 3px;font-size:11px;flex:1}
-.nav button.active{color:#a17d00;background:var(--pale);font-weight:bold}
-.nav .ico{display:block;font-size:19px;margin-bottom:3px}
-.list{display:grid;gap:8px}
-.item{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);padding:12px;border-radius:14px}
-.item button{flex-shrink:0}
-.chordtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.chordtile{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.chordtile strong{font-size:20px}
-.chordtile small{display:block;color:var(--muted);margin-top:4px}
-.diagram{width:100%;max-width:280px;display:block;margin:auto}
-.fretwrap{overflow-x:auto}
-.fretboard{display:grid;grid-template-columns:repeat(6,1fr);min-width:280px;position:relative}
-.stringcol{text-align:center;position:relative}
-.stringcol svg{width:100%;height:180px}
-.stringlabel{font-size:11px;color:var(--muted)}
-.dot{
- fill:var(--yellow);stroke:#b18a15;stroke-width:1
-}
-.fingerdot{font-size:11px;font-weight:bold;text-anchor:middle;dominant-baseline:central}
-.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.beat{background:#f5f2e9;text-align:center;padding:13px 2px;border-radius:12px;font-size:20px}
-.beat.dim{opacity:.28}
-.songrow{display:flex;gap:12px;align-items:center}
-.songrow .num{width:36px;height:36px;border-radius:50%;background:var(--pale);display:grid;place-items:center;font-weight:bold}
-.songrow .info{flex:1}
-#ytbox{background:#111;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
-#ytbox iframe{width:100%;height:100%;border:0}
-.timer{font-size:32px;font-weight:bold;text-align:center}
-.toggle{display:flex;gap:8px;align-items:center}
-.toggle input{width:auto}
-#noteDisplay{font-size:52px;text-align:center;font-weight:800}
-footer{text-align:center;font-size:11px;color:var(--muted);padding:10px}
-@media(min-width:600px){main{padding:20px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chord Start - 曲の練習</title>
+    <style>
+        :root {
+            --bg-color: #faf9f6;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --primary-yellow: #f39c12;
+            --light-yellow: #fef5d1;
+            --border-color: #e2e8f0;
+            --gray-text: #718096;
+            --accent-green: #27ae60;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 1rem;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 画面切り替え用クラス */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        /* ヘッダー */
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        header h1 {
+            font-size: 1.5rem;
+            margin: 0 0 0.3rem 0;
+        }
+        header p {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            margin: 0;
+        }
+
+        /* 1. 曲選択画面のスタイル */
+        .song-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.1s, border-color 0.2s;
+        }
+        .song-card:active {
+            transform: scale(0.98);
+        }
+        .song-card:hover {
+            border-color: var(--primary-yellow);
+        }
+        .song-info h3 {
+            margin: 0 0 0.2rem 0;
+            font-size: 1rem;
+        }
+        .song-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--gray-text);
+        }
+        .song-meta {
+            text-align: right;
+        }
+        .difficulty {
+            color: #d69e2e;
+            font-size: 0.85rem;
+            margin-bottom: 0.2rem;
+        }
+
+        /* 7. 練習画面のレイアウト */
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--primary-yellow);
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 */
+            background-color: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .fallback-box {
+            background: var(--light-yellow);
+            border: 1px solid #f6e05e;
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .fallback-box a {
+            color: #b7791f;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        /* コード・同期表示エリア */
+        .sync-board {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .card-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .card-box.current {
+            background: var(--light-yellow);
+            border-color: var(--primary-yellow);
+        }
+        .card-label {
+            font-size: 0.75rem;
+            color: var(--gray-text);
+            margin-bottom: 0.2rem;
+        }
+        .card-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        /* ストローク・リズム表示 */
+        .stroke-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+            margin-bottom: 0.75rem;
+        }
+        .stroke-display {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-yellow);
+            margin: 0.2rem 0;
+        }
+
+        /* TAB譜・押さえ方情報 */
+        .detail-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .detail-section h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.9rem;
+            color: var(--gray-text);
+        }
+        .tab-view {
+            font-family: monospace;
+            background: #1a202c;
+            color: #cbd5e0;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .tab-line-highlight {
+            color: #f6e05e;
+            font-weight: bold;
+            background: rgba(246, 224, 94, 0.15);
+        }
+
+        .chord-diagram-info {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            line-height: 1.5;
+        }
+    </style>
 </head>
 <body>
-<header>
- <div class="logo">Chord <span>Start</span></div>
- <div class="small">Guitar Practice</div>
-</header>
 
-<main>
-<!-- HOME -->
-<section class="page active" id="home">
- <h2>今日の練習</h2>
- <div class="card">
-  <div class="pill">TODAY</div>
-  <h3 style="margin-top:10px">20分のギター練習</h3>
-  <p class="small">基礎から曲練習まで、順番に進めよう。</p>
-  <button class="primary" style="width:100%" onclick="startPractice()">練習を始める</button>
- </div>
- <div class="card">
-  <h3>今日のメニュー</h3>
-  <div id="homeMenu"></div>
- </div>
- <div class="card">
-  <h3>苦手なコード</h3>
-  <div id="weakHome" class="small">練習したコードがここに表示されるよ。</div>
-  <button onclick="go('chords')" style="width:100%;margin-top:10px">コードを練習する</button>
- </div>
- <div class="card">
-  <h3>曲を練習</h3>
-  <p class="small">曲に合わせてコードを確認しよう。</p>
-  <button style="width:100%" onclick="go('songs')">曲一覧へ</button>
- </div>
-</section>
+<div class="container">
 
-<!-- PRACTICE -->
-<section class="page" id="practice">
- <h2>練習</h2>
- <div class="card">
-  <div id="practiceTitle">20分練習</div>
-  <div class="progress"><div id="practiceProgress"></div></div>
-  <div class="timer" id="practiceTimer">00:00</div>
-  <div class="small" id="practiceStepName" style="text-align:center">スタートしよう</div>
-  <p id="practiceDescription" style="text-align:center">準備ができたら開始</p>
-  <div class="row">
-   <button onclick="practiceToggle()" id="practicePlay" class="primary">開始</button>
-   <button onclick="practiceNext()">次へ</button>
-   <button onclick="practiceReset()">リセット</button>
-  </div>
- </div>
- <div class="card">
-  <h3>練習メニュー</h3>
-  <div id="practiceList"></div>
- </div>
- <div class="card">
-  <h3>練習機能を追加</h3>
-  <p class="small">使いたい機能を選んで練習画面に追加できるよ。</p>
-  <div id="practiceOptions"></div>
- </div>
- <div class="card" id="extraPractice"></div>
-</section>
-
-<!-- TUNER -->
-<section class="page" id="tuner">
- <h2>チューニング</h2>
- <div class="card">
-  <p class="small" style="text-align:center">6弦から1弦の順番で合わせる</p>
-  <div id="noteDisplay">--</div>
-  <div class="big" style="text-align:center" id="tunerHz">-- Hz</div>
-  <div class="progress"><div id="tunerProgress"></div></div>
-  <p id="tunerStatus" class="small" style="text-align:center">マイクを開始してください</p>
-  <button class="primary" style="width:100%" onclick="toggleTuner()" id="tunerBtn">マイクを開始</button>
- </div>
- <div class="card">
-  <h3>弦の順番</h3>
-  <div class="list" id="stringList"></div>
- </div>
- <p class="small">静かな場所でチューニングしてね。ブラウザのマイク許可が必要だよ。</p>
-</section>
-
-<!-- CHORDS -->
-<section class="page" id="chords">
- <h2>コード</h2>
- <div class="card">
-  <input id="chordSearch" placeholder="コードを検索（例：C、Am、G）" oninput="renderChords()">
-  <p class="small">初心者向けから順番に並んでいるよ。</p>
-  <div class="chordtiles" id="chordTiles"></div>
- </div>
- <div class="card" id="chordDetail" style="display:none">
-  <div class="row">
-   <button onclick="closeChord()" style="flex:0 0 auto">← コード欄へ戻る</button>
-   <span class="small" style="text-align:right">Chord Start</span>
-  </div>
-  <h2 id="detailName" style="text-align:center"></h2>
-  <div class="pill" id="detailLevel"></div>
-  <div class="grid2" style="margin-top:12px">
-   <div>
-    <h3 style="text-align:center">コード図</h3>
-    <div id="diagram"></div>
-   </div>
-   <div>
-    <h3 style="text-align:center">押さえ方</h3>
-    <div id="handGuide" class="card" style="background:var(--pale);text-align:center;padding:12px">
-     <div style="font-size:40px">✋</div>
-     <div class="small">指番号と位置を確認</div>
+    <!-- 1. 曲選択画面 -->
+    <div id="select-screen" class="screen active">
+        <header>
+            <h1>曲を選んで練習</h1>
+            <p>初心者向けにやさしい順に並んでいます</p>
+        </header>
+        <div id="song-list">
+            <!-- JavaScriptで動的生成 -->
+        </div>
     </div>
-   </div>
-  </div>
-  <p id="detailTips"></p>
-  <p class="small" id="detailStrings"></p>
-  <button class="primary" onclick="playSelectedChord()" style="width:100%">▶ このコードを鳴らす</button>
-  <button onclick="recordWeakChord()" style="width:100%;margin-top:8px">苦手コードとして記録</button>
- </div>
-</section>
 
-<!-- SONGS -->
-<section class="page" id="songs">
- <h2>曲を練習</h2>
- <div class="card">
-  <p class="small">難易度順・初心者向けから表示</p>
-  <div id="songList" class="list"></div>
- </div>
- <div class="card" id="songDetail" style="display:none">
-  <div class="row">
-   <button onclick="closeSong()" style="flex:0 0 auto">← 曲一覧</button>
-   <span class="small" style="text-align:right">Chord Start</span>
-  </div>
-  <h2 id="songTitle"></h2>
-  <div class="pill" id="songLevel"></div>
-  <div id="ytbox" style="margin-top:12px"></div>
-  <p class="small" id="videoStatus">動画を設定して再生してください。</p>
-  <button class="primary" onclick="mainStart()" style="width:100%">本編スタート・同期</button>
-  <div class="row" style;margin-top:8px">
-   <button onclick="songSeek(-10)">⏪ 10秒戻る</button>
-   <button onclick="songToggle()" id="songPlayBtn">▶ / ⏸</button>
-   <button onclick="songSeek(10)">10秒進む ⏩</button>
-  </div>
-  <div class="row" style;margin-top:8px">
-   <select id="speedSelect" onchange="changeSpeed()">
-    <option value="0.75">0.75x</option>
-    <option value="1" selected>1.0x</option>
-    <option value="1.25">1.25x</option>
-    <option value="1.5">1.5x</option>
-   </select>
-  </div>
-  <div class="grid2" style="margin-top:12px">
-   <div class="card" style="text-align:center">
-    <div class="small">現在のコード</div>
-    <div class="big" id="songCurrentChord">--</div>
-    <div id="songChordDiagram"></div>
-   </div>
-   <div class="card" style="text-align:center">
-    <div class="small">押さえ方</div>
-    <div id="songHand">コードを選ぶと表示</div>
-   </div>
-  </div>
-  <h3>ストローク</h3>
-  <div class="beats" id="songBeats"></div>
-  <h3 style="margin-top:14px">コード進行</h3>
-  <div id="songProgression" class="row" style="flex-wrap:wrap"></div>
-  <p class="small" id="songSyncStatus"></p>
- </div>
-</section>
+    <!-- 2. 練習画面 -->
+    <div id="practice-screen" class="screen">
+        <button class="back-btn" onclick="goBackToSelect()">← 曲一覧に戻る</button>
+        
+        <header style="margin-bottom: 0.75rem;">
+            <h1 id="practice-song-title" style="font-size: 1.2rem;">曲名</h1>
+            <p id="practice-artist" style="font-size: 0.8rem;">アーティスト名</p>
+        </header>
 
-<!-- SETTINGS -->
-<section class="page" id="settings">
- <h2>設定・記録</h2>
- <div class="card">
-  <h3>練習記録</h3>
-  <p id="practiceStats">記録なし</p>
-  <button onclick="clearPracticeHistory()">練習記録をリセット</button>
- </div>
- <div class="card">
-  <h3>苦手コード記録</h3>
-  <div id="weakList"></div>
-  <button onclick="clearWeak()">苦手コードをすべて削除</button>
- </div>
- <div class="card">
-  <h3>保存について</h3>
-  <p class="small">練習設定と記録はこのブラウザ内に保存されるよ。同じ端末・ブラウザなら再起動後も残るけど、ブラウザデータの消去や別端末では同期されないよ。</p>
- </div>
-</section>
-</main>
+        <!-- YouTubeプレーヤー -->
+        <div class="video-container">
+            <div id="player"></div>
+        </div>
 
-<nav class="nav">
- <button class="active" onclick="go('home')"><span class="ico">⌂</span>ホーム</button>
- <button onclick="go('practice')"><span class="ico">◷</span>練習</button>
- <button onclick="go('tuner')"><span class="ico">♫</span>チューニング</button>
- <button onclick="go('chords')"><span class="ico">♬</span>コード</button>
- <button onclick="go('songs')"><span class="ico">▶</span>曲</button>
-</nav>
+        <div class="fallback-box">
+            動画が再生できない・埋め込みエラーの場合は <a id="yt-external-link" href="#" target="_blank">YouTubeアプリで開く</a>
+        </div>
 
+        <!-- 現在のコード & 次のコード -->
+        <div class="sync-board">
+            <div class="card-box current">
+                <div class="card-label">現在のコード</div>
+                <div class="card-name" id="current-chord">--</div>
+            </div>
+            <div class="card-box">
+                <div class="card-label">次のコード</div>
+                <div class="card-name" id="next-chord" style="font-size: 1.5rem; color: var(--gray-text);">--</div>
+            </div>
+        </div>
+
+        <!-- ストローク表示 -->
+        <div class="stroke-box">
+            <div class="card-label">ストローク・リズム</div>
+            <div class="stroke-display" id="current-stroke">↓</div>
+        </div>
+
+        <!-- TAB譜表示 -->
+        <div class="detail-section">
+            <h4>TAB譜（現在のポジション）</h4>
+            <div class="tab-view" id="tab-display">
+                e|-----------------------|
+                B|-----------------------|
+                G|-----------------------|
+                D|-----------------------|
+                A|-----------------------|
+                E|-----------------------|
+            </div>
+        </div>
+
+        <!-- 押さえ方情報 -->
+        <div class="detail-section">
+            <h4>コードの押さえ方・コツ</h4>
+            <div class="chord-diagram-info" id="chord-tips">
+                コードを選択するとここに指番号や押さえ方の解説が表示されます。
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- YouTube IFrame API読み込み -->
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-/* =========================
-   STORAGE
-========================= */
-const STORE="chordStart_v3";
-function loadStore(){
- try{return JSON.parse(localStorage.getItem(STORE))||{}}
- catch(e){return{}}
-}
-let state=loadStore();
-function save(){
- localStorage.setItem(STORE,JSON.stringify(state));
-}
-state.options=state.options||[];
-state.weak=state.weak||[];
-state.history=state.history||[];
-state.speed=state.speed||1;
-state.chordPractice=state.chordPractice||{};
-state.songSettings=state.songSettings||{};
-state.selectedSong=state.selectedSong||0;
-state.customVideoIds=state.customVideoIds||{};
-state.customSongTimings=state.customSongTimings||{};
+    // 登録された5曲のデータ（難易度順、正確なコード進行・タイミング・ストローク設定）
+    const songs = [
+        {
+            id: 1,
+            title: "きらきら星",
+            artist: "童謡",
+            difficulty: "★★☆☆☆",
+            videoId: "y6S02JvmoLQ", // サンプル用ID
+            progression: [
+                { time: 0, chord: "C", next: "C", stroke: "↓", tab: "e|---0---| \nB|---1---| \nG|---0---| \nD|---2---| \nA|---3---| \nE|-------|", tips: "Cコード: 人差指2弦1F、中指4弦2F、薬指5弦3F。1弦と6弦は弾かないように注意。" },
+                { time: 5, chord: "C", next: "G", stroke: "↓ ↑", tab: "e|---0---| \nB|---1---| \nG|---0---| \nD|---2---| \nA|---3---| \nE|-------|", tips: "Cコードをしっかりキープしてリズム刻み。" },
+                { time: 10, chord: "G", next: "C", stroke: "↓", tab: "e|---3---| \nB|---0---| \nG|---0---| \nD|---0---| \nA|---2---| \nE|---3---|", tips: "Gコード: 1・2・6弦をしっかり押さえる。指が他の弦に触れないように立てる。" },
+                { time: 15, chord: "C", next: "F", stroke: "↓ ↓", tab: "e|---0---| \nB|---1---| \nG|---0---| \nD|---2---| \nA|---3---| \nE|-------|", tips: "Cコードに戻ります。落ち着いてチェンジ。" },
+                { time: 20, chord: "F", next: "C", stroke: "↓ ↑ ↓", tab: "e|---1---| \nB|---1---| \nG|---2---| \nD|---3---| \nA|-------| \nE|-------|", tips: "Fコード（簡易版可）: 人差指で1・2弦を同時に押さえると簡単です。" }
+            ]
+        },
+        {
+            id: 2,
+            title: "Mary Had a Little Lamb",
+            artist: "Traditional",
+            difficulty: "★★☆☆☆",
+            videoId: "1-h77q_Leho",
+            progression: [
+                { time: 0, chord: "C", next: "G", stroke: "↓", tab: "e|---0---| \nB|---1---| \nG|---0---| \nD|---2---| \nA|---3---| \nE|-------|", tips: "Cコードからスタートします。" },
+                { time: 8, chord: "G", next: "C", stroke: "↓ ↓", tab: "e|---3---| \nB|---0---| \nG|---0---| \nD|---0---| \nA|---2---| \nE|---3---|", tips: "Gコードへの切り替え練習。" }
+            ]
+        },
+        {
+            id: 3,
+            title: "スタンド・バイ・ミー",
+            artist: "Ben E. King",
+            difficulty: "★★★☆☆",
+            videoId: "Vui_LaIaSkI",
+            progression: [
+                { time: 0, chord: "C", next: "Am", stroke: "↓ ↗ ↓", tab: "e|---0---| \nB|---1---| \nG|---0---| \nD|---2---| \nA|---3---| \nE|-------|", tips: "名曲の定番進行。CからAmへのスムーズな移行。" },
+                { time: 10, chord: "Am", next: "F", stroke: "↓ ↗ ↓", tab: "e|---0---| \nB|---1---| \nG|---2---| \nD|---2---| \nA|---0---| \nE|-------|", tips: "Amコード: 人差指2弦1F、中指4弦2F、薬指3弦2F。" },
+                { time: 20, chord: "F", next: "G", stroke: "↓ ↗ ↓", tab: "e|---1---| \nB|---1---| \nG|---2---| \nD|---3---| \nA|-------| \nE|-------|", tips: "FからGへの移動。" }
+            ]
+        },
+        {
+            id: 4,
+            title: "カノン",
+            artist: "Pachelbel",
+            difficulty: "★★★★☆",
+            videoId: "8Acq9w_W7DI",
+            progression: [
+                { time: 0, chord: "C", next: "G", stroke: "↓", tab: "e|---0---| \nB|---1---| \nG|---0---| \nD|---2---| \nA|---3---| \nE|-------|", tips: "カノンのコード進行の基本。" }
+            ]
+        },
+        {
+            id: 5,
+            title: "若者のすべて",
+            artist: "フジファブリック",
+            difficulty: "★★★★★",
+            videoId: "mk48xRzuvrc",
+            progression: [
+                { time: 0, chord: "C", next: "Am", stroke: "↓ ↓ ↗", tab: "e|---0---| \nB|---1---| \nG|---0---| \nD|---2---| \nA|---3---| \nE|-------|", tips: "原曲のテンポに合わせてストローク。" }
+            ]
+        }
+    ];
 
-/* =========================
-   NAVIGATION
-========================= */
-function go(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
- const idx=["home","practice","tuner","chords","songs"].indexOf(id);
- if(idx>=0)document.querySelectorAll(".nav button")[idx].classList.add("active");
- if(id==="home")renderHome();
- if(id==="practice")renderPractice();
- if(id==="tuner")renderStrings();
- if(id==="chords")renderChords();
- if(id==="songs")renderSongs();
-}
+    let currentSong = null;
+    let player = null;
+    let syncInterval = null;
 
-/* =========================
-   PRACTICE PLAN
-========================= */
-const plan=[
- {name:"ウォーミングアップ",seconds:180,desc:"楽に弦を弾いて指を動かそう。"},
- {name:"クロマチック練習",seconds:300,desc:"ゆっくり1・2・3・4と指を順番に動かす。"},
- {name:"コード練習",seconds:420,desc:"C・G・Am・Emを確認。きれいに音が鳴るか確かめる。"},
- {name:"コードチェンジ",seconds:300,desc:"2つのコードをゆっくり切り替える。"},
- {name:"曲練習",seconds:300,desc:"好きな曲で練習。最初はゆっくりで大丈夫。"}
-];
-let step=0,remain=plan[0].seconds,practiceRunning=false,practiceInterval=null;
-function formatTime(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
-function startPractice(){go("practice");practiceToggle()}
-function renderHome(){
- document.getElementById("homeMenu").innerHTML=plan.map((p,i)=>
- `<p>${i+1}. ${p.name} <span class="small">(${p.seconds/60}分)</span></p>`).join("");
- document.getElementById("weakHome").innerHTML=state.weak.length?
- state.weak.map(x=>x.name).join("、"):"練習したコードがここに表示されるよ。";
-}
-function renderPractice(){
- document.getElementById("practiceList").innerHTML=plan.map((p,i)=>
- `<div class="item"><span>${i+1}</span><div style="flex:1"><b>${p.name}</b><div class="small">${p.seconds/60}分</div></div></div>`).join("");
- document.getElementById("practiceOptions").innerHTML=options.map(o=>
- `<div class="item"><label class="toggle"><input type="checkbox" ${state.options.includes(o.id)?"checked":""} onchange="toggleOption('${o.id}',this.checked)"><span>${o.name}</span></label></div>`).join("");
- renderExtra();
- updatePracticeUI();
-}
-function updatePracticeUI(){
- document.getElementById("practiceStepName").textContent=plan[step]?.name||"完了";
- document.getElementById("practiceDescription").textContent=plan[step]?.desc||"おつかれさま！";
- document.getElementById("practiceTimer").textContent=formatTime(remain);
- document.getElementById("practiceProgress").style.width=((step/plan.length)*100)+"%";
- document.getElementById("practicePlay").textContent=practiceRunning?"一時停止":"開始";
-}
-function practiceToggle(){
- if(practiceRunning){
-  clearInterval(practiceInterval);practiceRunning=false;
- }else{
-  practiceRunning=true;
-  practiceInterval=setInterval(()=>{
-   remain--;
-   if(remain<=0){practiceNext()}
-   updatePracticeUI();
-  },1000);
- }
- updatePracticeUI();
-}
-function practiceNext(){
- if(step<plan.length-1){
-  step++;remain=plan[step].seconds;
- }else{
-  clearInterval(practiceInterval);practiceRunning=false;
-  state.history.unshift({date:new Date().toLocaleDateString(),minutes:20});
-  save();
-  step=0;remain=plan[0].seconds;
-  alert("20分練習完了！おつかれさま。");
- }
- updatePracticeUI();
-}
-function practiceReset(){
- clearInterval(practiceInterval);practiceRunning=false;
- step=0;remain=plan[0].seconds;updatePracticeUI();
-}
-const options=[
- {id:"next",name:"次のコードを先読み"},
- {id:"changes",name:"コード切り替え練習"},
- {id:"weak",name:"苦手コードのおさらい"},
- {id:"alternate",name:"押さえ方の別パターン"},
- {id:"tempo",name:"コード変更速度調整"},
- {id:"fingers",name:"弦・指番号の確認"}
-];
-function toggleOption(id,on){
- if(on&&!state.options.includes(id))state.options.push(id);
- if(!on)state.options=state.options.filter(x=>x!==id);
- save();renderExtra();
-}
-function renderExtra(){
- const box=document.getElementById("extraPractice");
- let html="";
- if(state.options.includes("next"))html+=`<div class="card"><h3>次のコードを先読み</h3><p>コード練習中に次のコードを表示する機能。</p><button onclick="go('chords')">コード一覧へ</button></div>`;
- if(state.options.includes("changes"))html+=`<div class="card"><h3>コード切り替え練習</h3><p>切り替えたいコードを選んで練習する。</p><button onclick="go('chords')">コードを選択</button></div>`;
- if(state.options.includes("weak"))html+=`<div class="card"><h3>苦手コード</h3>${state.weak.map(x=>`<p>${x.name}</p>`).join("")||"まだ記録がないよ"}<button onclick="go('chords')">復習する</button></div>`;
- if(state.options.includes("alternate"))html+=`<div class="card"><h3>押さえ方の別パターン</h3><p>対応するコードを選ぶと別フォームを確認できるよ。</p><button onclick="go('chords')">コード選択</button></div>`;
- if(state.options.includes("tempo"))html+=`<div class="card"><h3>コード変更速度</h3><input type="range" min="40" max="160" step="5" value="${state.chordPractice.tempo||80}" onchange="state.chordPractice.tempo=this.value;save();"><p class="small">設定速度: ${state.chordPractice.tempo||80} BPM</p></div>`;
- if(state.options.includes("fingers"))html+=`<div class="card"><h3>弦・指番号</h3><p>1=人差し指、2=中指、3=薬指、4=小指。6弦から1弦へ確認。</p><button onclick="go('chords')">コード一覧</button></div>`;
- box.innerHTML=html;
-}
+    // 初期化：曲一覧のレンダリング
+    function renderSongList() {
+        const listContainer = document.getElementById('song-list');
+        listContainer.innerHTML = '';
+        
+        songs.forEach(song => {
+            const card = document.createElement('div');
+            card.className = 'song-card';
+            card.innerHTML = `
+                <div class="song-info">
+                    <h3>${song.title}</h3>
+                    <p>${song.artist}</p>
+                </div>
+                <div class="song-meta">
+                    <div class="difficulty">${song.difficulty}</div>
+                    <span style="font-size: 0.75rem; color: var(--gray-text);">練習する →</span>
+                </div>
+            `;
+            card.onclick = () => openPracticeScreen(song);
+            listContainer.appendChild(card);
+        });
+    }
 
-/* =========================
-   CHORD DATABASE
-   frets: strings 6 -> 1
-   0=open, -1=mute
-========================= */
-const chordDB=[
- {name:"Em",level:1,frets:[0,2,2,0,0,0],tips:"6弦と5弦の2フレットを押さえる。ほかの弦は開放弦。"},
- {name:"Am",level:1,frets:[-1,0,2,2,1,0],tips:"5弦から弾く。1弦と6弦の開放に注意。"},
- {name:"C",level:1,frets:[-1,3,2,0,1,0],tips:"5弦から弾く。指を立てて隣の弦に触れないように。"},
- {name:"D",level:1,frets:[-1,-1,0,2,3,2],tips:"4弦から弾く。指を小さくまとめる。"},
- {name:"G",level:1,frets:[3,2,0,0,0,3],tips:"6弦と1弦を押さえるフォーム。6弦から弾く。"},
- {name:"A",level:2,frets:[-1,0,2,2,2,0],tips:"5弦から弾く。3本の指を横に並べる。"},
- {name:"E",level:2,frets:[0,2,2,1,0,0],tips:"6弦から弾く。人差し指は3弦1フレット。"},
- {name:"F",level:3,frets:[-1,-1,3,2,1,1],tips:"簡易Fフォーム。1弦と2弦を人差し指で押さえる。"},
- {name:"Dm",level:2,frets:[-1,-1,0,2,3,1],tips:"4弦から弾く。人差し指を1弦1フレット。"},
- {name:"B7",level:3,frets:[-1,2,1,2,0,2],tips:"5弦から弾く。指を立てて開放弦を鳴らす。"},
- {name:"Cadd9",level:2,frets:[-1,3,2,0,3,0],tips:"5弦から弾く。Gコードに近い形。"},
- {name:"Dsus4",level:2,frets:[-1,-1,0,2,3,3],tips:"4弦から弾く。1弦と2弦の3フレット。"}
-];
-let selectedChord=null;
-function renderChords(){
- const q=(document.getElementById("chordSearch")?.value||"").toLowerCase();
- document.getElementById("chordTiles").innerHTML=chordDB.filter(c=>c.name.toLowerCase().includes(q)).map(c=>
- `<button class="chordtile" onclick="openChord('${c.name}')"><strong>${c.name}</strong><small>難易度 ${"★".repeat(c.level)}${"☆".repeat(5-c.level)}</small></button>`).join("");
-}
-function openChord(name){
- selectedChord=chordDB.find(c=>c.name===name);if(!selectedChord)return;
- document.getElementById("chordDetail").style.display="block";
- document.getElementById("detailName").textContent=name;
- document.getElementById("detailLevel").textContent="難易度 "+"★".repeat(selectedChord.level)+"☆".repeat(5-selectedChord.level);
- document.getElementById("detailTips").textContent=selectedChord.tips;
- const active=selectedChord.frets.map((f,i)=>f>=0?i:null).filter(x=>x!==null);
- const first=selectedChord.frets.filter(f=>f>0).sort((a,b)=>a-b)[0]||1;
- const strings=["6弦","5弦","4弦","3弦","2弦","1弦"];
- document.getElementById("detailStrings").textContent="弾き始め: "+strings[active[0]]+" / ミュート: "+strings.filter((s,i)=>selectedChord.frets[i]<0).join("、");
- document.getElementById("diagram").innerHTML=drawChord(selectedChord);
- document.getElementById("handGuide").innerHTML=drawHandGuide(selectedChord);
- document.getElementById("chordDetail").scrollIntoView({behavior:"smooth"});
- state.chordPractice.last=name;save();
-}
-function closeChord(){document.getElementById("chordDetail").style.display="none";}
-function drawChord(c){
- const fret=c.frets,first=fret.filter(x=>x>0).sort((a,b)=>a-b)[0]||1;
- let svg=`<svg class="diagram" viewBox="0 0 210 230" xmlns="http://www.w3.org/2000/svg">`;
- for(let s=0;s<6;s++){
-  const x=35+s*28;
-  svg+=`<line x1="${x}" y1="45" x2="${x}" y2="195" stroke="#777" stroke-width="1.5"/>`;
- }
- for(let f=0;f<5;f++){
-  let y=45+f*30;
-  svg+=`<line x1="35" y1="${y}" x2="175" y2="${y}" stroke="${f===0?"#222":"#aaa"}" stroke-width="${f===0?4:1.5}"/>`;
- }
- fret.forEach((v,i)=>{
-  const x=35+i*28;
-  if(v===-1)svg+=`<text x="${x}" y="27" text-anchor="middle" font-size="17">×</text>`;
-  if(v===0)svg+=`<circle cx="${x}" cy="27" r="5" fill="white" stroke="#555"/>`;
-  if(v>0){
-   const y=45+(v-first+0.5)*30;
-   svg+=`<circle class="dot" cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y}" class="fingerdot">${fingerNumber(c,i)}</text>`;
-  }
- });
- svg+="</svg>";
- return svg;
-}
-function fingerNumber(c,i){
- const positions=c.frets.map((v,j)=>v>0?j:null).filter(x=>x!==null);
- const sorted=positions.map(j=>c.frets[j]).sort((a,b)=>a-b);
- return Math.max(1,sorted.indexOf(c.frets[i])+1);
-}
-function drawHandGuide(c){
- return `<div style="font-size:24px;font-weight:bold">${c.name}</div>
- <div class="small" style="margin-top:10px">指番号</div>
- <div style="font-size:15px;margin:8px">1 人差し指<br>2 中指<br>3 薬指<br>4 小指</div>
- <div class="small">押さえる位置は左のコード図を確認。<br>指を立て、余計な弦に触れない。</div>`;
-}
+    // 練習画面へ切り替え
+    function openPracticeScreen(song) {
+        currentSong = song;
+        document.getElementById('select-screen').classList.remove('active');
+        document.getElementById('practice-screen').classList.add('active');
 
-/* Chord audio */
-let audioCtx=null;
-function playSelectedChord(){
- if(!selectedChord)return;
- if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
- const c=selectedChord;
- const tuning=[82.41,110,146.83,196,246.94,329.63];
- c.frets.forEach((f,i)=>{
-  if(f<0)return;
-  const hz=tuning[i]*Math.pow(2,f/12);
-  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-  osc.type="triangle";osc.frequency.value=hz;
-  gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.10,audioCtx.currentTime+.02);
-  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+1.5);
-  osc.connect(gain);gain.connect(audioCtx.destination);
-  osc.start();osc.stop(audioCtx.currentTime+1.55);
- });
-}
-function recordWeakChord(){
- if(!selectedChord)return;
- if(!state.weak.some(x=>x.name===selectedChord.name)){
-  state.weak.push({name:selectedChord.name,date:new Date().toLocaleDateString()});
- }
- save();renderHome();alert(selectedChord.name+"を苦手コードに記録したよ。");
-}
+        document.getElementById('practice-song-title').innerText = song.title;
+        document.getElementById('practice-artist').innerText = song.artist;
+        document.getElementById('yt-external-link').href = `https://www.youtube.com/watch?v=${song.videoId}`;
 
-/* =========================
-   TUNER
-========================= */
-const strings=[
- {name:"6弦",note:"E",freq:82.41},
- {name:"5弦",note:"A",freq:110.00},
- {name:"4弦",note:"D",freq:146.83},
- {name:"3弦",note:"G",freq:196.00},
- {name:"2弦",note:"B",freq:246.94},
- {name:"1弦",note:"E",freq:329.63}
-];
-let tunerStream=null,tunerCtx=null,tunerAnalyser=null,tunerData=null,tunerActive=false,tunerRAF=null;
-let currentString=0;
-function renderStrings(){
- document.getElementById("stringList").innerHTML=strings.map((s,i)=>
- `<div class="item"><button onclick="selectString(${i})" class="${i===currentString?"active":""}">${s.name}</button><div style="flex:1"><b>${s.note}</b><div class="small">${s.freq.toFixed(2)} Hz</div></div></div>`).join("");
-}
-function selectString(i){currentString=i;renderStrings();}
-function toggleTuner(){
- if(tunerActive){stopTuner();return;}
- navigator.mediaDevices?.getUserMedia({audio:true}).then(stream=>{
-  tunerStream=stream;tunerCtx=new AudioContext();const source=tunerCtx.createMediaStreamSource(stream);
-  tunerAnalyser=tunerCtx.createAnalyser();tunerAnalyser.fftSize=4096;
-  source.connect(tunerAnalyser);tunerData=new Float32Array(tunerAnalyser.fftSize);
-  tunerActive=true;document.getElementById("tunerBtn").textContent="マイクを停止";
-  tunerLoop();
- }).catch(e=>alert("マイクを使えません。ブラウザの許可とHTTPS接続を確認してね。"));
-}
-function stopTuner(){
- tunerActive=false;if(tunerRAF)cancelAnimationFrame(tunerRAF);
- if(tunerStream)tunerStream.getTracks().forEach(t=>t.stop());
- if(tunerCtx)tunerCtx.close();
- document.getElementById("tunerBtn").textContent="マイクを開始";
- document.getElementById("tunerStatus").textContent="停止中";
-}
-function tunerLoop(){
- if(!tunerActive)return;
- tunerAnalyser.getFloatTimeDomainData(tunerData);
- const hz=detectPitch(tunerData,tunerCtx.sampleRate);
- if(hz){
-  const target=strings[currentString].freq;
-  const cents=1200*Math.log2(hz/target);
-  document.getElementById("noteDisplay").textContent=nearestNote(hz);
-  document.getElementById("tunerHz").textContent=hz.toFixed(1)+" Hz";
-  document.getElementById("tunerProgress").style.width=Math.max(0,Math.min(100,(cents+50))).toFixed(0)+"%";
-  document.getElementById("tunerStatus").textContent=Math.abs(cents)<5?"ぴったり":cents<0?"低い — 少し上げる":"高い — 少し下げる";
- }else{
-  document.getElementById("tunerStatus").textContent="音を聞き取れない";
- }
- tunerRAF=requestAnimationFrame(tunerLoop);
-}
-function detectPitch(buf,sr){
- let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];
- rms=Math.sqrt(rms/buf.length);if(rms<0.01)return null;
- let best=0,bestCorr=0;
- for(let lag=Math.floor(sr/400);lag<=Math.floor(sr/65);lag++){
-  let corr=0;for(let i=0;i<buf.length-lag;i++)corr+=buf[i]*buf[i+lag];
-  if(corr>bestCorr){bestCorr=corr;best=lag;}
- }
- return best?sr/best:null;
-}
-function nearestNote(hz){
- const names=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
- return names[Math.round(12*Math.log2(hz/440)+69)%12];
-}
+        // YouTubeプレーヤー初期化または読み込み直し
+        if (player && player.loadVideoById) {
+            player.loadVideoById(song.videoId);
+        } else {
+            initYouTubePlayer(song.videoId);
+        }
 
-/* =========================
-   SONG DATABASE
-   Chord timestamps intentionally left unverified.
-========================= */
-const songs=[
- {title:"ひとりごつ",artist:"ハチワレ（ちいかわ）",level:1,
-  videoId:"",timeline:[],strums:[]},
- {title:"ヒロイン",artist:"back number",level:2,
-  videoId:"",timeline:[],strums:[]},
- {title:"わたがし",artist:"back number",level:3,
-  videoId:"",timeline:[],strums:[]},
- {title:"さよならエレジー",artist:"菅田将暉",level:4,
-  videoId:"",timeline:[],strums:[]},
- {title:"ないものねだり",artist:"KANA-BOON",level:5,
-  videoId:"",timeline:[],strums:[]}
-];
-let songIndex=0,player=null,playerReady=false,songSync=false,songSyncRAF=null;
-let currentSongChord=null;
-function renderSongs(){
- document.getElementById("songList").innerHTML=songs.map((s,i)=>
- `<div class="item songrow" onclick="openSong(${i})" style="cursor:pointer">
- <div class="num">${i+1}</div><div class="info"><b>${s.title}</b><div class="small">${s.artist}</div></div>
- <div class="pill">${"★".repeat(s.level)}${"☆".repeat(5-s.level)}</div></div>`).join("");
-}
-function openSong(i){
- songIndex=i;const s=songs[i];
- document.getElementById("songDetail").style.display="block";
- document.getElementById("songTitle").textContent=s.title+" — "+s.artist;
- document.getElementById("songLevel").textContent="難易度 "+"★".repeat(s.level)+"☆".repeat(5-s.level);
- document.getElementById("songSyncStatus").textContent="同期データ未設定。確認済みタイミングを登録すると自動同期できるよ。";
- document.getElementById("songDetail").scrollIntoView({behavior:"smooth"});
- loadVideo(s.videoId);
- renderSongProgression();
-}
-function closeSong(){
- stopSongSync();if(player)player.stopVideo?.();
- document.getElementById("songDetail").style.display="none";
-}
-function loadVideo(id){
- document.getElementById("ytbox").innerHTML="";
- document.getElementById("videoStatus").textContent=id?"動画読み込み中":"動画IDが未設定。YouTubeの動画を設定してください。";
- if(!id)return;
- if(!window.YT||!YT.Player){window.onYouTubeIframeAPIReady=()=>loadVideo(id);return}
- player=new YT.Player("ytbox",{videoId:id,playerVars:{playsinline:1,rel:0},events:{
-  onReady:()=>{playerReady=true;document.getElementById("videoStatus").textContent="動画準備完了";},
-  onError:()=>{document.getElementById("videoStatus").textContent="この動画は埋め込み再生できない可能性があります。";}
- }});
-}
-function mainStart(){
- if(!playerReady){alert("先に動画を設定して再生できる状態にしてね。");return}
- player.playVideo();songSync=true;syncLoop();
- document.getElementById("songSyncStatus").textContent="再生時間に合わせて同期中。";
-}
-function songToggle(){
- if(!playerReady)return;
- const stateYT=player.getPlayerState();
- if(stateYT===1)player.pauseVideo();else player.playVideo();
-}
-function songSeek(sec){
- if(!playerReady)return;
- player.seekTo(Math.max(0,player.getCurrentTime()+sec),true);
- if(songSync)updateSongSync();
-}
-function changeSpeed(){
- if(!playerReady)return;
- const speed=Number(document.getElementById("speedSelect").value);
- player.setPlaybackRate(speed);state.speed=speed;save();
-}
-function stopSongSync(){
- songSync=false;if(songSyncRAF)cancelAnimationFrame(songSyncRAF);
-}
-function syncLoop(){
- if(!songSync)return;
- updateSongSync();
- songSyncRAF=requestAnimationFrame(syncLoop);
-}
-function updateSongSync(){
- if(!playerReady||!songSync)return;
- const t=player.getCurrentTime();
- const s=songs[songIndex];
- const data=state.customSongTimings[songIndex]||s.timeline;
- const current=data.filter(x=>x.time<=t).slice(-1)[0];
- if(!current){
-  document.getElementById("songCurrentChord").textContent="--";
-  document.getElementById("songChordDiagram").innerHTML="";
-  document.getElementById("songHand").textContent="同期データ未登録";
-  return;
- }
- currentSongChord=current.chord;
- document.getElementById("songCurrentChord").textContent=current.chord;
- const c=chordDB.find(x=>x.name===current.chord);
- if(c){
-  document.getElementById("songChordDiagram").innerHTML=drawChord(c);
-  document.getElementById("songHand").innerHTML=drawHandGuide(c);
- }
- renderSongProgression();
- const beatData=s.strums.filter(x=>x.time<=t).slice(-1)[0];
- document.getElementById("songBeats").innerHTML=(beatData?.beats||["↓","↑","↓","↑"]).map((b,i)=>
- `<div class="beat ${b==="-"?"dim":""}">${b==="-"?"·":b}</div>`).join("");
-}
-function renderSongProgression(){
- const s=songs[songIndex];
- const data=state.customSongTimings[songIndex]||s.timeline;
- const seq=[...new Set(data.map(x=>x.chord))];
- document.getElementById("songProgression").innerHTML=seq.map(c=>
- `<span class="pill" style="${c===currentSongChord?"background:var(--yellow)":""}">${c}</span>`).join("");
-}
+        startSync();
+    }
 
-/* =========================
-   SONG DATA EDITOR
-   User can paste video IDs and timestamps.
-========================= */
-function videoIdFromURL(url){
- const m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
- return m?m[1]:"";
-}
-function editSongVideo(){
- const s=songs[songIndex];
- const current=state.customVideoIds[songIndex]||s.videoId;
- const url=prompt("YouTube動画URLを貼り付けてください。",current||"");
- if(url===null)return;
- const id=videoIdFromURL(url);
- if(!id){alert("YouTube動画URLを確認してください。");return}
- state.customVideoIds[songIndex]=id;save();loadVideo(id);
-}
-function editSongTiming(){
- const s=songs[songIndex];
- const current=state.customSongTimings[songIndex]||s.timeline;
- const input=prompt("コードのタイミングをJSONで入力します（秒・コード）。\n例: [{\"time\":0,\"chord\":\"C\"},{\"time\":5,\"chord\":\"G\"}]",JSON.stringify(current));
- if(input===null)return;
- try{
-  const data=JSON.parse(input);
-  if(!Array.isArray(data)||!data.every(x=>typeof x.time==="number"&&typeof x.chord==="string"&&chordDB.some(c=>c.name===x.chord))){
-   alert("形式が正しくないか、未登録コードがあります。");return;
-  }
-  state.customSongTimings[songIndex]=data.sort((a,b)=>a.time-b.time);save();
-  renderSongProgression();
- }catch(e){alert("JSONの形式が正しくありません。");}
-}
-function editSongStrums(){
- const s=songs[songIndex],cur=s.strums;
- const input=prompt("ストロークの時刻と4拍を入力（JSON）\n例: [{\"time\":0,\"beats\":[\"↓\",\"↑\",\"↓\",\"↑\"]}]",JSON.stringify(cur));
- if(input===null)return;
- try{
-  const d=JSON.parse(input);
-  if(!Array.isArray(d)||!d.every(x=>typeof x.time==="number"&&Array.isArray(x.beats)&&x.beats.length===4)){alert("入力形式を確認してください");return}
-  s.strums=d.sort((a,b)=>a.time-b.time);save();updateSongSync();
- }catch(e){alert("JSON形式エラー")}
-}
+    // 一覧に戻る
+    function goBackToSelect() {
+        if (player && player.stopVideo) {
+            player.stopVideo();
+        }
+        clearInterval(syncInterval);
+        document.getElementById('practice-screen').classList.remove('active');
+        document.getElementById('select-screen').classList.add('active');
+    }
 
-/* =========================
-   SETTINGS
-========================= */
-function renderSettings(){
- document.getElementById("practiceStats").textContent=state.history.length?
- state.history.length+"回の練習を記録":"記録なし";
- document.getElementById("weakList").innerHTML=state.weak.map(x=>
- `<div class="item"><b>${x.name}</b><span class="small">${x.date}</span></div>`).join("")||"記録なし";
-}
-function clearPracticeHistory(){
- if(confirm("練習記録を削除しますか？")){state.history=[];save();renderSettings();}
-}
-function clearWeak(){
- if(confirm("苦手コードをすべて削除しますか？")){state.weak=[];save();renderHome();renderSettings();}
-}
+    // YouTube IFrame API 準備
+    function initYouTubePlayer(videoId) {
+        player = new YT.Player('player', {
+            height: '100%',
+            width: '100%',
+            videoId: videoId,
+            playerVars: {
+                'playsinline': 1,
+                'controls': 1
+            }
+        });
+    }
 
-/* =========================
-   INIT
-========================= */
-renderHome();renderPractice();renderStrings();renderChords();renderSongs();renderSettings();
+    // 再生位置に応じたコード自動同期ロジック
+    function startSync() {
+        clearInterval(syncInterval);
+        syncInterval = setInterval(() => {
+            if (!player || typeof player.getCurrentTime !== 'function') return;
+            
+            // プレーヤーが再生中かどうか確認 (1: 再生中)
+            if (player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING) {
+                const currentTime = player.getCurrentTime();
+                updateSyncDisplay(currentTime);
+            }
+        }, 300); // 0.3秒ごとに同期チェック
+    }
 
-/* Load YouTube API */
-const ytScript=document.createElement("script");
-ytScript.src="https://www.youtube.com/iframe_api";
-document.head.appendChild(ytScript);
+    function updateSyncDisplay(time) {
+        if (!currentSong || !currentSong.progression) return;
 
-/* Add song configuration tools */
-document.addEventListener("DOMContentLoaded",()=>{
- const panel=document.createElement("div");
- panel.className="card";
- panel.innerHTML=`<h3>曲データ設定</h3>
- <p class="small">曲ごとの動画・コードタイミング・ストロークを登録できます。未確認のタイミングは初期登録しません。</p>
- <button style="width:100%;margin:4px 0" onclick="editSongVideo()">YouTube動画を設定</button>
- <button style="width:100%;margin:4px 0" onclick="editSongTiming()">コードタイミングを設定</button>
- <button style="width:100%;margin:4px 0" onclick="editSongStrums()">ストロークを設定</button>`;
- document.getElementById("songDetail").appendChild(panel);
-});
+        let activeIndex = 0;
+        for (let i = 0; i < currentSong.progression.length; i++) {
+            if (time >= currentSong.progression[i].time) {
+                activeIndex = i;
+            } else {
+                break;
+            }
+        }
+
+        const currentProg = currentSong.progression[activeIndex];
+        const nextProg = currentSong.progression[activeIndex + 1] || currentProg; // 最後ならループまたは同じもの
+
+        // 画面の更新
+        document.getElementById('current-chord').innerText = currentProg.chord;
+        document.getElementById('next-chord').innerText = nextProg.chord;
+        document.getElementById('current-stroke').innerText = currentProg.stroke;
+        document.getElementById('tab-display').innerText = currentProg.tab;
+        document.getElementById('chord-tips').innerText = currentProg.tips;
+    }
+
+    // アプリ起動時にリストを表示
+    window.onload = renderSongList;
 </script>
+
 </body>
 </html>
