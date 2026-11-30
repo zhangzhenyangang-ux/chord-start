@@ -1589,15 +1589,14 @@ function loadVideo(id){
   if(ytPlayer && ytPlayer.destroy){ try{ ytPlayer.destroy(); }catch(e){} }
   ytPlayer = null;
   stopSongSync();
+  window._pendingYtId = id;
 
-  // iOSのローカルファイル(file://)では YT API がエラー153になりやすいため
-  // まずシンプルな iframe 埋め込みを使う（画面を離れずに再生）
+  // 初回はAPIを使わず、privacy-enhanced iframeを表示する。
+  // APIを後から同じiframeに二重接続するとiOS WebViewで失敗することがあるため、
+  // iframeを一度作り、HTTP(S)環境でのみAPIを接続する。
+  embedIframe(id, false);
   const isHttp = location.protocol === "http:" || location.protocol === "https:";
-  embedIframe(id);
-
-  // http(s) で開いている場合のみ API で同期を試す
   if(isHttp){
-    window._pendingYtId = id;
     if(typeof YT !== "undefined" && YT.Player){
       tryAttachApiToIframe(id);
     } else {
@@ -1605,62 +1604,67 @@ function loadVideo(id){
         if(window._pendingYtId) tryAttachApiToIframe(window._pendingYtId);
       };
       if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){
-        const s = document.createElement("script");
-        s.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(s);
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        script.async = true;
+        document.head.appendChild(script);
       }
     }
   } else {
-    // ローカルファイル用：手動でコード位置を進める簡易タイマーは使わず、0秒表示
     updateSongSync(0);
-    document.getElementById("videoStatus").textContent = "この画面内で再生できます（タップして再生）";
+    document.getElementById("videoStatus").textContent = "埋め込み再生を準備しました。再生ボタンをタップしてください。";
   }
 }
 
-function embedIframe(id){
-  // enablejsapi を付けない・nocookie を使わないことで エラー153 を回避
-  const src = "https://www.youtube.com/embed/" + id +
-    "?playsinline=1&rel=0&modestbranding=1&fs=1&iv_load_policy=3";
+
+function embedIframe(id, apiEnabled=false){
+  const params = new URLSearchParams({
+    playsinline: "1", rel: "0", modestbranding: "1", fs: "1", iv_load_policy: "3",
+    ...(apiEnabled ? {enablejsapi:"1", origin:location.origin} : {})
+  });
+  const src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + params.toString();
   document.getElementById("ytbox").innerHTML =
-    '<iframe id="ytFrame" src="' + src + '" title="YouTube" ' +
-    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-    'allowfullscreen referrerpolicy="strict-origin-when-cross-origin" ' +
+    '<iframe id="ytFrame" src="' + src + '" title="YouTube player" ' +
+    'allow="autoplay; encrypted-media; picture-in-picture; web-share" ' +
+    'allowfullscreen loading="lazy" referrerpolicy="origin" ' +
     'style="width:100%;height:100%;border:0;display:block"></iframe>';
-  document.getElementById("videoStatus").textContent = "この画面内で再生できます（タップして再生）";
+  document.getElementById("videoStatus").textContent = "この画面内で再生できます（動画内の再生ボタンをタップ）";
   updateSongSync(0);
 }
+
 
 function tryAttachApiToIframe(id){
   const iframe = document.getElementById("ytFrame");
   if(!iframe || typeof YT === "undefined" || !YT.Player) return;
   try{
-    // enablejsapi 付きに差し替えてから API 接続
-    const src = "https://www.youtube.com/embed/" + id +
-      "?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
-    iframe.src = src;
-    setTimeout(function(){
-      try{
-        ytPlayer = new YT.Player("ytFrame", {
-          events: {
-            onReady: function(){
-              document.getElementById("videoStatus").textContent = "この画面内で再生できます（コード同期ON）";
-              try{ ytPlayer.setPlaybackRate(state.speed || 1); }catch(e){}
-              startSongSync();
-            },
-            onError: function(){
-              // API失敗時は通常iframeのまま（再生自体は可能）
-              document.getElementById("videoStatus").textContent = "この画面内で再生できます";
-              embedIframe(id);
-            },
-            onStateChange: function(ev){ lastPlayerState = ev.data; }
-          }
-        });
-      }catch(e){
-        document.getElementById("videoStatus").textContent = "この画面内で再生できます";
+    // API付きのprivacy-enhanced埋め込みに切り替え、コード表示同期を試す
+    const params = new URLSearchParams({
+      playsinline:"1", rel:"0", modestbranding:"1", enablejsapi:"1", origin:location.origin
+    });
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + params.toString();
+    ytPlayer = new YT.Player("ytFrame", {
+      events: {
+        onReady: function(){
+          document.getElementById("videoStatus").textContent = "画面内再生・コード同期に対応しています";
+          try{ ytPlayer.setPlaybackRate(state.speed || 1); }catch(e){}
+          startSongSync();
+        },
+        onError: function(){
+          // API接続が失敗しても埋め込み動画を残し、コード表示は手動確認できるようにする
+          ytPlayer = null;
+          stopSongSync();
+          embedIframe(id, false);
+          document.getElementById("videoStatus").textContent = "埋め込み動画を表示中。再生できない場合はブラウザ側の制限の可能性があります。";
+        },
+        onStateChange: function(ev){ lastPlayerState = ev.data; }
       }
-    }, 500);
-  }catch(e){}
+    });
+  }catch(e){
+    ytPlayer = null;
+    document.getElementById("videoStatus").textContent = "埋め込み動画を表示中（コード同期は利用できません）";
+  }
 }
+
 
 function startSongSync(){
   stopSongSync();
