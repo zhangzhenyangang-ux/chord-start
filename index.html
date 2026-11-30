@@ -1617,9 +1617,10 @@ function loadVideo(id){
 }
 
 
-function embedIframe(id, apiEnabled=false){
+function embedIframe(id, apiEnabled=false, loopEnabled=songLoop){
   const params = new URLSearchParams({
     playsinline: "1", rel: "0", modestbranding: "1", fs: "1", iv_load_policy: "3",
+    ...(loopEnabled ? {loop:"1", playlist:id} : {}),
     ...(apiEnabled ? {enablejsapi:"1", origin:location.origin} : {})
   });
   const src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + params.toString();
@@ -1762,11 +1763,18 @@ function renderSongProgression(){
 }
 
 function changeSpeed(){
-  const v = parseFloat(document.getElementById("speedSelect").value) || 1;
+  const select = document.getElementById("speedSelect");
+  const v = parseFloat(select.value) || 1;
   state.speed = v;
   save();
   if(ytPlayer && ytPlayer.setPlaybackRate){
-    try{ ytPlayer.setPlaybackRate(v); }catch(e){}
+    try{ ytPlayer.setPlaybackRate(v); document.getElementById("videoStatus").textContent = `再生速度 ${v}x`; }catch(e){
+      document.getElementById("videoStatus").textContent = "速度変更はYouTubeプレーヤー側で利用できません。";
+    }
+  } else {
+    select.value = "1";
+    state.speed = 1; save();
+    document.getElementById("videoStatus").textContent = "速度変更はプレーヤーAPIが利用できる場合のみ動作します。現在は通常速度です。";
   }
 }
 
@@ -1774,7 +1782,19 @@ function toggleLoop(){
   songLoop = !songLoop;
   state.loop = songLoop;
   save();
-  document.getElementById("loopBtn").textContent = songLoop ? "リピート ON" : "リピート OFF";
+  const btn = document.getElementById("loopBtn");
+  btn.textContent = songLoop ? "リピート ON" : "リピート OFF";
+  if(ytPlayer && ytPlayer.getPlayerState){
+    document.getElementById("videoStatus").textContent = songLoop ? "リピートを有効にしました" : "リピートを解除しました";
+  } else {
+    const vid = state.customVideoIds[songIndex] || songs[songIndex].videoId;
+    if(vid){
+      embedIframe(vid, false, songLoop);
+      document.getElementById("videoStatus").textContent = songLoop ? "リピート設定を反映しました（動画が最初から読み込まれます）" : "リピートを解除しました（動画が最初から読み込まれます）";
+    } else {
+      document.getElementById("videoStatus").textContent = songLoop ? "リピート ON（動画未設定）" : "リピート OFF（動画未設定）";
+    }
+  }
 }
 
 /* YouTube API（http/https で開いたときのみ同期に使用） */
